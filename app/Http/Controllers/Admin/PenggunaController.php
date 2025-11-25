@@ -18,7 +18,9 @@ class PenggunaController extends Controller
             ->select('id', 'nama', 'nama_lengkap', 'email', 'telepon', 'role', 'status_akun', 'aktif', 'created_at')
             ->with(['aktivitas' => function($query) {
                 $query->latest()->limit(3);
-            }]);
+            }])
+            ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END") // Admin first
+            ->latest(); // Then sort by newest
 
         // Filter berdasarkan role
         if ($request->filled('role')) {
@@ -61,22 +63,76 @@ class PenggunaController extends Controller
             'aktivitas' => function($query) {
                 $query->latest()->limit(10);
             },
-            // 'dokumen' => function($query) {
-            //     $query->latest();
-            // },
+            'pendaftaranPKL' => function($query) {
+                $query->latest()->first();
+            },
             'pendaftaranPKL.posisiPKL',
             'pendaftaranSertifikasi.sertifikasi'
         ]);
 
+        // Get latest PKL data for equipment & skills
+        $latestPKL = $pengguna->pendaftaranPKL->first();
+        
+        // Calculate profile completion
+        $totalFields = 18; // Total important fields
+        $filledFields = 0;
+        if ($pengguna->nama) $filledFields++;
+        if ($pengguna->nama_lengkap) $filledFields++;
+        if ($pengguna->email) $filledFields++;
+        if ($pengguna->telepon) $filledFields++;
+        if ($pengguna->tanggal_lahir) $filledFields++;
+        if ($pengguna->tempat_lahir) $filledFields++;
+        if ($pengguna->alamat) $filledFields++;
+        if ($pengguna->gender) $filledFields++;
+        if ($pengguna->foto_profil) $filledFields++;
+        if ($latestPKL) {
+            if ($latestPKL->asal_sekolah) $filledFields++;
+            if ($latestPKL->jurusan) $filledFields++;
+            if ($latestPKL->semester) $filledFields++;
+            if ($latestPKL->transportasi_operasional) $filledFields++;
+            if ($latestPKL->kemampuan_ditingkatkan) $filledFields++;
+            if ($latestPKL->pernah_membuat_video) $filledFields++;
+            if ($latestPKL->tingkat_motivasi) $filledFields++;
+            if ($latestPKL->memiliki_laptop) $filledFields++;
+            if ($latestPKL->memiliki_kamera_dslr) $filledFields++;
+        }
+        $profileCompletion = round(($filledFields / $totalFields) * 100);
+
         return Inertia::render('admin/user-detail', [
-            'pengguna' => $pengguna, // Changed from 'user' to 'pengguna' to match frontend
+            'pengguna' => $pengguna,
+            'pklData' => $latestPKL ? [
+                'transportasi' => $latestPKL->transportasi_operasional ?? '-',
+                'bidang_minat' => $latestPKL->kemampuan_ditingkatkan ?? '-',
+                'tipe_bidang' => $latestPKL->skill_kelebihan ?? '-',
+                'motivasi' => $latestPKL->tingkat_motivasi ?? 0,
+                'self_rating' => $latestPKL->nilai_diri ?? '-',
+                'laptop' => $latestPKL->memiliki_laptop ?? 'tidak',
+                'dslr' => $latestPKL->memiliki_kamera_dslr ?? 'tidak',
+                'video_review' => $latestPKL->pernah_membuat_video ?? 'tidak',
+                'content_creation' => $latestPKL->pernah_membuat_video ?? 'tidak', // Same as video for now
+                'institusi' => $latestPKL->asal_sekolah ?? $latestPKL->institusi_asal ?? '-',
+                'jurusan' => $latestPKL->jurusan ?? $latestPKL->program_studi ?? '-',
+                'semester' => $latestPKL->kelas ?? $latestPKL->semester ?? '-',
+            ] : [
+                'transportasi' => '-',
+                'bidang_minat' => '-',
+                'tipe_bidang' => '-',
+                'motivasi' => 0,
+                'self_rating' => '-',
+                'laptop' => 'tidak',
+                'dslr' => 'tidak',
+                'video_review' => 'tidak',
+                'content_creation' => 'tidak',
+                'institusi' => '-',
+                'jurusan' => '-',
+                'semester' => '-',
+            ],
             'userStats' => [
                 'sertifikasi_count' => $pengguna->pendaftaranSertifikasi->count(),
                 'pkl_count' => $pengguna->pendaftaranPKL->count(),
-                // 'documents_count' => $pengguna->dokumen->count(),
-                'documents_count' => 0, // Temporary placeholder
+                'documents_count' => 0,
                 'activities_count' => $pengguna->aktivitas->count(),
-                'profile_completion' => 75 // You can calculate this based on filled fields
+                'profile_completion' => $profileCompletion
             ]
         ]);
     }

@@ -126,7 +126,7 @@ export default function SertifikasiCard({ sertifikasi, onDetailClick, onRegister
             onClick={handleAmbilKelas}
             className="flex-1 px-3 py-2 rounded-md bg-purple-700 text-white font-semibold hover:bg-purple-800 transition-colors"
           >
-            Ambil Kelas
+            Ambil aja
           </button>
           <button 
             onClick={handlePelajariKelas}

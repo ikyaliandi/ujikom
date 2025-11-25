@@ -8,7 +8,7 @@ interface SertifikasiItem {
   readonly batch: string;
   readonly date: string;
   readonly rating: string;
-  readonly peserta: number;
+  readonly peserta: number | string;
   readonly kategori: string;
   readonly img?: string;
   readonly mentor: string;
@@ -101,7 +101,7 @@ export default function SertifikasiCard({ sertifikasi, onDetailClick, onRegister
             <div className="text-xs text-gray-500">(496)</div>
           </div>
 
-          <div className="text-sm text-gray-600 mb-4">👥 {sertifikasi.peserta} Peserta</div>
+          <div className="text-sm text-gray-600 mb-4">👥 {typeof sertifikasi.peserta === 'number' ? sertifikasi.peserta : parseInt(sertifikasi.peserta) || 0} Peserta</div>
 
           <div className="flex items-center gap-3 mb-4 mt-auto">
             <img 
@@ -117,7 +117,7 @@ export default function SertifikasiCard({ sertifikasi, onDetailClick, onRegister
               onClick={handleAmbilKelas}
               className="flex-1 px-3 py-2 rounded-lg bg-purple-700 text-white font-semibold hover:bg-purple-800 transition-colors"
             >
-              Ambil Kelas
+              Ambil Kelas yaw
             </button>
             <button 
               onClick={handlePelajariKelas}

@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { useInitials } from '@/hooks/use-initials';
-import { ArrowLeft, Edit, Mail, Phone, Calendar, User, GraduationCap, Shield, FileText, Clock, Hash } from 'lucide-react';
+import { ArrowLeft, Edit, Mail, Phone, Calendar, User, GraduationCap, Shield, FileText, Clock, Hash, MapPin, Briefcase, Award, Activity, CheckCircle2, XCircle } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 import type { BreadcrumbItem } from '@/types';
 
 interface UserIndonesia {
@@ -40,6 +41,21 @@ interface UserActivity {
 
 
 
+interface PKLData {
+    transportasi: string;
+    bidang_minat: string;
+    tipe_bidang: string;
+    motivasi: number;
+    self_rating: string;
+    laptop: string;
+    dslr: string;
+    video_review: string;
+    content_creation: string;
+    institusi: string;
+    jurusan: string;
+    semester: string;
+}
+
 interface UserStats {
     sertifikasi_count: number;
     pkl_count: number;
@@ -48,12 +64,13 @@ interface UserStats {
     profile_completion: number;
 }
 
-interface UserDetailProps {
+interface PageProps {
     pengguna?: UserIndonesia;
     userStats?: UserStats;
+    pklData?: PKLData;
 }
 
-export default function UserDetail({ pengguna, userStats }: Readonly<UserDetailProps>) {
+export default function UserDetail({ pengguna, userStats, pklData }: Readonly<PageProps>) {
     const getInitials = useInitials();
 
     // Handle case where pengguna is undefined
@@ -240,7 +257,13 @@ export default function UserDetail({ pengguna, userStats }: Readonly<UserDetailP
 
                     {/* Statistics Cards */}
                     <div className="lg:col-span-2 space-y-6">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            <Card>
+                                <CardContent className="p-4 text-center">
+                                    <div className="text-2xl font-bold text-indigo-600">{userStats?.profile_completion ?? 0}%</div>
+                                    <div className="text-sm text-muted-foreground">Profile Complete</div>
+                                </CardContent>
+                            </Card>
                             <Card>
                                 <CardContent className="p-4 text-center">
                                     <div className="text-2xl font-bold text-blue-600">{userStats?.sertifikasi_count ?? 0}</div>
@@ -255,101 +278,230 @@ export default function UserDetail({ pengguna, userStats }: Readonly<UserDetailP
                             </Card>
                             <Card>
                                 <CardContent className="p-4 text-center">
-                                    <div className="text-2xl font-bold text-purple-600">{userStats?.documents_count ?? 0}</div>
-                                    <div className="text-sm text-muted-foreground">Dokumen</div>
+                                    <div className="text-2xl font-bold text-orange-600">{userStats?.activities_count ?? 0}</div>
+                                    <div className="text-sm text-muted-foreground">Activities</div>
                                 </CardContent>
                             </Card>
                             <Card>
                                 <CardContent className="p-4 text-center">
-                                    <div className="text-2xl font-bold text-orange-600">{userStats?.activities_count ?? 0}</div>
-                                    <div className="text-sm text-muted-foreground">Aktivitas</div>
+                                    <div className="text-2xl font-bold text-purple-600">{userStats?.documents_count ?? 0}</div>
+                                    <div className="text-sm text-muted-foreground">Documents</div>
                                 </CardContent>
                             </Card>
                         </div>
 
-                        {/* Profile Completion */}
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-lg">Kelengkapan Profil</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-2">
-                                    <div className="flex justify-between text-sm">
-                                        <span>Progress</span>
-                                        <span>{userStats?.profile_completion ?? 75}%</span>
+                        {/* Informasi Cards Grid */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            {/* Informasi Personal */}
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <User className="h-5 w-5" />
+                                        Informasi Personal
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Username</p>
+                                            <p className="font-medium">{pengguna.nama || '-'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Nama Lengkap</p>
+                                            <p className="font-medium">{pengguna.nama_lengkap || '-'}</p>
+                                        </div>
                                     </div>
-                                    <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div 
-                                            className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                                            style={{ width: `${userStats?.profile_completion ?? 75}%` }}
-                                        ></div>
+                                    <Separator />
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Email</p>
+                                            <p className="font-medium">{pengguna.email || '-'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Telepon</p>
+                                            <p className="font-medium">{pengguna.telepon || '-'}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            </CardContent>
-                        </Card>
+                                    <Separator />
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Gender</p>
+                                            <p className="font-medium">{getGenderDisplayName(pengguna.gender || '')}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Tanggal Lahir</p>
+                                            <p className="font-medium">{pengguna.tanggal_lahir ? formatDate(pengguna.tanggal_lahir) : '-'}</p>
+                                        </div>
+                                    </div>
+                                    <Separator />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Tempat Lahir</p>
+                                        <p className="font-medium">{pengguna.tempat_lahir || '-'}</p>
+                                    </div>
+                                    <Separator />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Alamat</p>
+                                        <p className="font-medium">{pengguna.alamat || '-'}</p>
+                                    </div>
+                                </CardContent>
+                            </Card>
 
+                            {/* Informasi Akun */}
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <Shield className="h-5 w-5" />
+                                        Informasi Akun
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Tipe User</p>
+                                            <p className="font-medium">{getRoleDisplayName(pengguna.role)}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Status</p>
+                                            <Badge className={pengguna.aktif ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                                                {pengguna.aktif ? 'Aktif' : 'Tidak Aktif'}
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                    <Separator />
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Terdaftar</p>
+                                            <p className="font-medium">{formatDate(pengguna.created_at)}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Update Terakhir</p>
+                                            <p className="font-medium">{formatDate(pengguna.updated_at)}</p>
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            {/* Informasi Pendidikan */}
+                            {pklData && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2">
+                                            <GraduationCap className="h-5 w-5" />
+                                            Informasi Pendidikan
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Sekolah/Universitas</p>
+                                            <p className="font-medium">{pklData.institusi || '-'}</p>
+                                        </div>
+                                        <Separator />
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Jurusan</p>
+                                                <p className="font-medium">{pklData.jurusan || '-'}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Kelas/Semester</p>
+                                                <p className="font-medium">{pklData.semester || '-'}</p>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
+
+                            {/* Informasi PKL */}
+                            {pklData && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2">
+                                            <Briefcase className="h-5 w-5" />
+                                            Informasi PKL
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Transportasi</p>
+                                                <p className="font-medium">{pklData.transportasi || '-'}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Bidang Minat</p>
+                                                <p className="font-medium">{pklData.bidang_minat || '-'}</p>
+                                            </div>
+                                        </div>
+                                        <Separator />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Tipe Bidang</p>
+                                            <p className="font-medium">{pklData.tipe_bidang || '-'}</p>
+                                        </div>
+                                        <Separator />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground mb-2">Motivasi</p>
+                                            <div className="flex items-center gap-3">
+                                                <Progress value={(pklData.motivasi || 0) * 10} className="flex-1" />
+                                                <span className="font-medium text-sm">{pklData.motivasi || 0}/10</span>
+                                            </div>
+                                        </div>
+                                        <Separator />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Self Rating</p>
+                                            <p className="font-medium">{pklData.self_rating || '-'}</p>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
+
+                            {/* Equipment & Skills */}
+                            {pklData && (
+                                <Card className="lg:col-span-2">
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2">
+                                            <Award className="h-5 w-5" />
+                                            Equipment & Skills
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                            <div className="flex items-center gap-3 p-3 border rounded-lg">
+                                                {pklData.laptop === 'ya' ? (
+                                                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                                                ) : (
+                                                    <XCircle className="h-5 w-5 text-red-600" />
+                                                )}
+                                                <span className="font-medium">Laptop</span>
+                                            </div>
+                                            <div className="flex items-center gap-3 p-3 border rounded-lg">
+                                                {pklData.dslr === 'ya' ? (
+                                                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                                                ) : (
+                                                    <XCircle className="h-5 w-5 text-red-600" />
+                                                )}
+                                                <span className="font-medium">DSLR</span>
+                                            </div>
+                                            <div className="flex items-center gap-3 p-3 border rounded-lg">
+                                                {pklData.video_review === 'ya' ? (
+                                                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                                                ) : (
+                                                    <XCircle className="h-5 w-5 text-red-600" />
+                                                )}
+                                                <span className="font-medium">Video Review</span>
+                                            </div>
+                                            <div className="flex items-center gap-3 p-3 border rounded-lg">
+                                                {pklData.content_creation === 'ya' ? (
+                                                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                                                ) : (
+                                                    <XCircle className="h-5 w-5 text-red-600" />
+                                                )}
+                                                <span className="font-medium">Content Creation</span>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </div>
 
                     </div>
-                </div>
-
-                {/* Detailed Information Sections */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Personal Information */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <User className="h-5 w-5" />
-                                Informasi Personal
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-4">
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Nama Lengkap</span>
-                                    <p className="mt-1 text-base">{pengguna.nama_lengkap || pengguna.nama || '-'}</p>
-                                </div>
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Username</span>
-                                    <p className="mt-1 text-base">{pengguna.nama || '-'}</p>
-                                </div>
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Email</span>
-                                    <p className="mt-1 text-base flex items-center gap-2">
-                                        {pengguna.email || '-'}
-                                        {pengguna.email_verified_at && (
-                                            <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                                                Terverifikasi
-                                            </Badge>
-                                        )}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Telepon</span>
-                                    <p className="mt-1 text-base">{pengguna.telepon || '-'}</p>
-                                </div>
-                                {pengguna.gender && (
-                                    <div>
-                                        <span className="text-sm font-medium text-muted-foreground">Jenis Kelamin</span>
-                                        <p className="mt-1 text-base">{getGenderDisplayName(pengguna.gender)}</p>
-                                    </div>
-                                )}
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Tempat Lahir</span>
-                                    <p className="mt-1 text-base">{pengguna.tempat_lahir || '-'}</p>
-                                </div>
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Tanggal Lahir</span>
-                                    <p className="mt-1 text-base">{formatDate(pengguna.tanggal_lahir || '')}</p>
-                                </div>
-                                <div>
-                                    <span className="text-sm font-medium text-muted-foreground">Alamat</span>
-                                    <p className="mt-1 text-base">{pengguna.alamat || '-'}</p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-
                 </div>
 
                 {/* System Information */}

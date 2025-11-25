@@ -119,6 +119,7 @@ Route::middleware(['admin'])->group(function () {
     // User Management routes - Using PenggunaController
     Route::prefix('users')->name('users.')->group(function(){
         Route::get('/', [PenggunaController::class, 'index'])->name('index');
+        Route::get('/create', [PenggunaController::class, 'create'])->name('create');
         Route::post('/', [PenggunaController::class, 'store'])->name('store');
         Route::get('/{pengguna}', [PenggunaController::class, 'show'])->name('show');
         Route::get('/{pengguna}/edit', [PenggunaController::class, 'edit'])->name('edit');
@@ -134,6 +135,7 @@ Route::middleware(['admin'])->group(function () {
     // Pengguna routes (primary URLs)
     Route::prefix('pengguna')->name('pengguna.')->group(function(){
         Route::get('/', [PenggunaController::class, 'index'])->name('index');
+        Route::get('/create', [PenggunaController::class, 'create'])->name('create');
         Route::post('/', [PenggunaController::class, 'store'])->name('store');
         Route::get('/{pengguna}', [PenggunaController::class, 'show'])->name('show');
         Route::get('/{pengguna}/edit', [PenggunaController::class, 'edit'])->name('edit');

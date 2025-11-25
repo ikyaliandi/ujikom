@@ -44,7 +44,7 @@ export default function Batches({ batch, onBatchSelect }: Props) {
               year: 'numeric' 
             })}
           </div>
-          <div className="text-sm text-gray-600 mt-2">👥 {batch.jumlah_pendaftar} Peserta</div>
+          <div className="text-sm text-gray-600 mt-2">👥 {typeof batch.jumlah_pendaftar === 'number' ? batch.jumlah_pendaftar : parseInt(String(batch.jumlah_pendaftar)) || 0} Peserta</div>
           <div className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700 w-fit mt-2">
             {batch.status}
           </div>

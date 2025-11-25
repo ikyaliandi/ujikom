@@ -43,7 +43,7 @@ export default function SertifikasiPage({ sertifikasiList = [], searchParams = {
 
       {/* Hero section with thin black overlay and background image hero-sertif.png */}
       <header
-        className="relative w-full h-[420px] lg:h-[480px] bg-cover bg-center"
+        className="relative w-full h-[520px] lg:h-[600px] bg-cover bg-center"
         style={{ backgroundImage: `url('/images/hero-sertif.png')` }}
       >
         <div className="absolute inset-0 bg-black opacity-30" />

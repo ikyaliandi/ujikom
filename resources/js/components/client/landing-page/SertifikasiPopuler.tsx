@@ -8,7 +8,7 @@ interface SertifikasiItem {
   readonly batch: string;
   readonly date: string;
   readonly rating: string;
-  readonly peserta: number;
+  readonly peserta: number | string;
   readonly kategori: string;
   readonly img?: string;
   readonly mentor: string;

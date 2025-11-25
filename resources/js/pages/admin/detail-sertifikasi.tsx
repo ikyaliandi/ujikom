@@ -23,7 +23,7 @@ export default function DetailSertifikasi(){
   ];
   const [expandedModul, setExpandedModul] = React.useState<number[]>([]);
   const toggleModul = (id:number)=> setExpandedModul(prev => prev.includes(id)? prev.filter(i=>i!==id): [...prev,id]);
-  const totalPeserta = s.batch.reduce((sum,b)=> sum + (b.jumlah_pendaftar||0),0);
+  const totalPeserta = s.batch.reduce((sum,b)=> sum + (parseInt(String(b.jumlah_pendaftar || 0)) || 0),0);
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title={s?.nama_sertifikasi || 'Detail Sertifikasi'} />

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import SearchBar from '@/components/SearchBar';
@@ -10,9 +10,12 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import Pagination from '@/components/Pagination';
 import { useInitials } from '@/hooks/use-initials';
-import { Plus, MoreHorizontal, Eye, Edit, UserCheck, Users, Shield, GraduationCap, Building } from 'lucide-react';
+import { Plus, MoreHorizontal, Eye, Edit, UserCheck, Users, Shield, GraduationCap, Building, X } from 'lucide-react';
 import type { BreadcrumbItem } from '@/types';
 
 interface UserIndonesia {
@@ -62,8 +65,36 @@ export default function UserManagement({ pengguna, filters, stats }: Readonly<Pe
     const [search, setSearch] = useState(filters.search || '');
     const [roleFilter, setRoleFilter] = useState(filters.role || 'all');
     const [statusFilter, setStatusFilter] = useState(filters.status || 'all');
+    const [isModalOpen, setIsModalOpen] = useState(false);
     
     const getInitials = useInitials();
+
+    // Form untuk tambah admin
+    const { data, setData, post, processing, errors, reset } = useForm({
+        nama: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+        role: 'admin',
+        status_akun: 'aktif'
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        post('/admin/pengguna', {
+            preserveScroll: false,
+            onSuccess: () => {
+                setIsModalOpen(false);
+                reset();
+                // Force full page reload to get fresh data
+                router.visit('/admin/pengguna', { 
+                    preserveState: false,
+                    preserveScroll: false 
+                });
+            }
+        });
+    };
 
     // Filter and paginate users
     const filteredUsers = useMemo(() => {
@@ -161,11 +192,12 @@ export default function UserManagement({ pengguna, filters, stats }: Readonly<Pe
                         <h1 className="text-3xl font-bold tracking-tight font-heading">Manajemen Pengguna</h1>
                         <p className="text-muted-foreground">Kelola data pengguna sistem</p>
                     </div>
-                    <Button asChild className="bg-purple-600 hover:bg-purple-700 text-white">
-                        <Link href="/admin/pengguna/create" className="flex items-center gap-2">
-                            <Plus className="h-4 w-4" />
-                            Tambah Pengguna
-                        </Link>
+                    <Button 
+                        onClick={() => setIsModalOpen(true)}
+                        className="bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-2"
+                    >
+                        <Plus className="h-4 w-4" />
+                        Tambah Admin
                     </Button>
                 </div>
 
@@ -345,6 +377,124 @@ export default function UserManagement({ pengguna, filters, stats }: Readonly<Pe
                     onItemsPerPageChange={setPerPage} 
                 />
             </div>
+
+            {/* Modal Tambah Admin */}
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                            <Shield className="h-5 w-5 text-purple-600" />
+                            Tambah Admin Baru
+                        </DialogTitle>
+                        <DialogDescription>
+                            Buat akun admin baru dengan mengisi form di bawah ini. Password minimal 8 karakter.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="nama">
+                                Nama <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                id="nama"
+                                value={data.nama}
+                                onChange={(e) => setData('nama', e.target.value)}
+                                placeholder="Masukkan nama admin"
+                                required
+                                className={errors.nama ? 'border-red-500' : ''}
+                            />
+                            {errors.nama && (
+                                <p className="text-sm text-red-500">{errors.nama}</p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="email">
+                                Email <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                placeholder="admin@example.com"
+                                required
+                                className={errors.email ? 'border-red-500' : ''}
+                            />
+                            {errors.email && (
+                                <p className="text-sm text-red-500">{errors.email}</p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="password">
+                                Password <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                id="password"
+                                type="password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                placeholder="Minimal 8 karakter"
+                                required
+                                minLength={8}
+                                className={errors.password ? 'border-red-500' : ''}
+                            />
+                            {errors.password && (
+                                <p className="text-sm text-red-500">{errors.password}</p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="password_confirmation">
+                                Konfirmasi Password <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                id="password_confirmation"
+                                type="password"
+                                value={data.password_confirmation}
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                placeholder="Ulangi password"
+                                required
+                                minLength={8}
+                                className={errors.password_confirmation ? 'border-red-500' : ''}
+                            />
+                            {errors.password_confirmation && (
+                                <p className="text-sm text-red-500">{errors.password_confirmation}</p>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <Shield className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                            <p className="text-xs text-blue-800">
+                                User akan dibuat dengan role <strong>Admin</strong> dan status <strong>Aktif</strong>
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-3 pt-2">
+                            <Button 
+                                type="submit" 
+                                disabled={processing}
+                                className="flex-1 bg-purple-600 hover:bg-purple-700"
+                            >
+                                {processing ? 'Menyimpan...' : 'Simpan Admin'}
+                            </Button>
+                            <Button 
+                                type="button" 
+                                variant="outline"
+                                onClick={() => {
+                                    setIsModalOpen(false);
+                                    reset();
+                                }}
+                                disabled={processing}
+                            >
+                                Batal
+                            </Button>
+                        </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }

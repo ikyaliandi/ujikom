@@ -17,7 +17,7 @@ export default function HeroPKL() {
   };
 
   return (
-    <header className="relative w-full h-[380px] lg:h-[420px] bg-cover bg-center rounded-b-md" style={{ backgroundImage }}>
+    <header className="relative w-full h-[380px] lg:h-[600px] bg-cover bg-center rounded-b-md" style={{ backgroundImage }}>
       <div className="absolute inset-0 bg-black opacity-30" />
       <div className="relative z-10 container mx-auto px-4 lg:px-0 h-full flex items-center">
         <div className="max-w-2xl text-white">

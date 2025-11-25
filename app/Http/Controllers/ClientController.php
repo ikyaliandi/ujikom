@@ -186,7 +186,7 @@ class ClientController extends Controller
                     'batch' => $activeBatch ? $activeBatch->nama_batch : 'Batch akan segera dibuka',
                     'date' => $activeBatch ? $activeBatch->tanggal_mulai->locale('id')->isoFormat('D MMMM YYYY') : 'TBA',
                     'rating' => '4.8',
-                    'peserta' => $sertifikasi->peserta_count,
+                    'peserta' => (int) ($sertifikasi->peserta_count ?? 0),
                     'kategori' => ucfirst($sertifikasi->jenis_sertifikasi),
                     'img' => $thumbnail,
                     'mentor' => $activeBatch ? $activeBatch->instruktur : 'Instruktur Profesional',

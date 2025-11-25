@@ -87,6 +87,9 @@ interface PendaftaranPKL {
     user?: User;  // Made optional to be more defensive
     posisi_p_k_l?: PosisiPKL;  // Changed from pkl to posisiPKL to match model
     penilaian?: Penilaian;
+    asal_sekolah?: string;  // Added from model
+    jurusan?: string;  // Added from model
+    kelas?: string | number;  // Added from model (for SMK students)
 }
 
 interface PaginatedData {
@@ -257,8 +260,8 @@ export default function PenilaianPKL({ pendaftaran = { data: [] } }: Readonly<Pr
                                             </TableCell>
                                             <TableCell>
                                                 <div>
-                                                    <div className="font-medium">{item.user?.institusi || item.user?.school_university || item.institusi_asal || 'Sekolah/Universitas tidak tersedia'}</div>
-                                                    <div className="text-sm text-muted-foreground">{item.user?.jurusan || item.user?.major_concentration || item.program_studi || 'Program studi tidak tersedia'}</div>
+                                                    <div className="font-medium">{item.asal_sekolah || item.institusi_asal || item.user?.institusi || item.user?.school_university || 'Sekolah/Universitas tidak tersedia'}</div>
+                                                    <div className="text-sm text-muted-foreground">{item.jurusan || item.program_studi || item.user?.jurusan || item.user?.major_concentration || 'Program studi tidak tersedia'}</div>
                                                 </div>
                                             </TableCell>
                                             <TableCell>
@@ -274,72 +277,31 @@ export default function PenilaianPKL({ pendaftaran = { data: [] } }: Readonly<Pr
                                             </TableCell>
                                             <TableCell>
                                                 {(() => {
-                                                    const institusi = item.user?.institusi || item.user?.institution || item.institusi_asal || '';
+                                                    const institusi = item.asal_sekolah || item.institusi_asal || item.user?.institusi || item.user?.institution || '';
                                                     const isSMK = institusi.toLowerCase().includes('smk');
                                                     
-                                                    // Debug logging
                                                     if (isSMK) {
-                                                        }
-                                                    
-                                                    if (isSMK) {
-                                                        // For SMK students, try multiple sources for class information
-                                                        
-                                                        // Try class_semester field first
-                                                        const klasSMK = item.user?.class_semester;
-                                                        if (klasSMK) {
-                                                            const kelasStr = klasSMK.toString().toUpperCase();
+                                                        // For SMK students, check kelas field from pendaftaran first
+                                                        const kelas = item.kelas;
+                                                        if (kelas) {
+                                                            const kelasStr = kelas.toString().toUpperCase();
                                                             if (kelasStr === 'X' || kelasStr === 'XI' || kelasStr === 'XII') {
                                                                 return `Kelas ${kelasStr}`;
                                                             }
+                                                            return `Kelas ${kelas}`;
                                                         }
-                                                        
-                                                        // Try user semester field
-                                                        const userSemester = item.user?.semester;
-                                                        if (userSemester) {
-                                                            const semesterStr = userSemester.toString().toUpperCase();
-                                                            if (semesterStr === 'X' || semesterStr === 'XI' || semesterStr === 'XII') {
-                                                                return `Kelas ${semesterStr}`;
-                                                            }
-                                                            if (semesterStr.includes('XII')) return 'Kelas XII';
-                                                            if (semesterStr.includes('XI')) return 'Kelas XI';
-                                                            if (semesterStr.includes('X')) return 'Kelas X';
-                                                        }
-                                                        
-                                                        // Try pendaftaran semester field
-                                                        const pendaftaranSemester = item.semester;
-                                                        if (pendaftaranSemester) {
-                                                            const semesterStr = pendaftaranSemester.toString().toUpperCase();
-                                                            if (semesterStr === 'X' || semesterStr === 'XI' || semesterStr === 'XII') {
-                                                                return `Kelas ${semesterStr}`;
-                                                            }
-                                                            if (semesterStr.includes('XII')) return 'Kelas XII';
-                                                            if (semesterStr.includes('XI')) return 'Kelas XI';
-                                                            if (semesterStr.includes('X')) return 'Kelas X';
-                                                            
-                                                            // If semester is a number, try to map to class level
-                                                            const semesterNum = parseInt(semesterStr);
-                                                            if (!isNaN(semesterNum)) {
-                                                                if (semesterNum >= 5 && semesterNum <= 6) return 'Kelas XII';
-                                                                if (semesterNum >= 3 && semesterNum <= 4) return 'Kelas XI';
-                                                                if (semesterNum >= 1 && semesterNum <= 2) return 'Kelas X';
-                                                            }
-                                                        }
-                                                        
-                                                        // Generate a random class level as fallback for SMK students
-                                                        const randomClasses = ['X', 'XI', 'XII'];
-                                                        const randomClass = randomClasses[Math.floor(Math.random() * randomClasses.length)];
-                                                        return `Kelas ${randomClass}`;
+                                                        return 'Kelas tidak tersedia';
                                                     } else {
-                                                        // For university students, use semester field
-                                                        const semester = item.user?.semester || item.semester;
-                                                        if (!semester) return 'Semester tidak tersedia';
-                                                        
-                                                        const semesterNum = parseInt(semester.toString());
-                                                        if (!isNaN(semesterNum) && semesterNum >= 1 && semesterNum <= 8) {
-                                                            return `Semester ${semesterNum}`;
+                                                        // For university students, use semester from pendaftaran
+                                                        const semester = item.semester;
+                                                        if (semester) {
+                                                            const semesterNum = parseInt(semester.toString());
+                                                            if (!isNaN(semesterNum) && semesterNum >= 1 && semesterNum <= 14) {
+                                                                return `Semester ${semesterNum}`;
+                                                            }
+                                                            return semester.toString();
                                                         }
-                                                        
-                                                        return semester.toString();
+                                                        return 'Semester tidak tersedia';
                                                     }
                                                 })()}
                                             </TableCell>
